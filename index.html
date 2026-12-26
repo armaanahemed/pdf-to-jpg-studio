@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF to JPG Studio — Fast, Private Browser Converter</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to converter</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <circle cx="10" cy="14" r="2" />
+            <path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 20" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">PDF to JPG Studio</h1>
+          <p class="brand-subtitle">100% local in-browser conversion &bull; No files leave your device</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="privacy-badge" title="All PDF parsing and JPEG encoding happen locally in your browser">
+          <span class="status-dot" aria-hidden="true"></span>
+          Offline Ready
+        </span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <!-- Upload / Dropzone Section -->
+    <section id="upload-section" class="upload-section" aria-label="Upload PDF">
+      <div
+        id="dropzone"
+        class="dropzone"
+        role="button"
+        tabindex="0"
+        aria-label="Drop a PDF file here, or press Enter to browse your computer"
+      >
+        <input id="file-input" type="file" accept="application/pdf,.pdf" class="sr-only" />
+        <div class="dropzone-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </div>
+        <h2 class="dropzone-title">Drop your PDF here</h2>
+        <p class="dropzone-desc">or click to browse from your device. Supports multi-page &amp; password-protected PDFs.</p>
+        <div class="dropzone-actions">
+          <button id="browse-btn" class="btn btn-primary" type="button">Choose PDF File</button>
+          <button id="sample-btn" class="btn btn-secondary" type="button">Load Sample 3-Page PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status Banner / Live Region -->
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- Workspace Section (shown once a PDF is loaded) -->
+    <section id="workspace-section" class="workspace hidden" aria-label="Conversion Workspace">
+      <!-- Left / Top Control Panel -->
+      <aside class="controls-card" aria-label="Conversion Settings">
+        <div class="file-summary">
+          <div class="file-meta">
+            <span class="file-badge">PDF</span>
+            <div class="file-details">
+              <h2 id="file-name" class="file-name">document.pdf</h2>
+              <p id="file-stats" class="file-stats">0 pages &bull; 0 KB</p>
+            </div>
+          </div>
+          <button id="change-file-btn" class="btn btn-ghost btn-sm" type="button">Change PDF</button>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="control-group">
+          <label class="control-label" for="dpi-select">Resolution (DPI)</label>
+          <div class="pill-group" id="dpi-presets" role="group" aria-label="Resolution presets">
+            <button type="button" class="pill" data-scale="1">72 DPI</button>
+            <button type="button" class="pill active" data-scale="2">150 DPI</button>
+            <button type="button" class="pill" data-scale="3">216 DPI</button>
+            <button type="button" class="pill" data-scale="4.1667">300 DPI</button>
+          </div>
+          <select id="dpi-select" class="sr-only" aria-hidden="true" tabindex="-1">
+            <option value="1">72 DPI (1x)</option>
+            <option value="2" selected>150 DPI (2x)</option>
+            <option value="3">216 DPI (3x)</option>
+            <option value="4.1667">300 DPI (4.17x)</option>
+          </select>
+          <p class="control-hint">Higher DPI yields sharper text and images with larger file sizes.</p>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="quality-slider">JPEG Quality</label>
+            <output id="quality-output" class="control-value" for="quality-slider">92%</output>
+          </div>
+          <input id="quality-slider" type="range" min="10" max="100" step="1" value="92" />
+          <div class="range-labels">
+            <span>Smaller file</span>
+            <span>Maximum detail</span>
+          </div>
+        </div>
+
+        <div class="control-group two-col">
+          <div>
+            <label class="control-label" for="bg-color">Background</label>
+            <div class="color-picker-wrap">
+              <input id="bg-color" type="color" value="#ffffff" />
+              <span id="bg-color-hex" class="mono-text">#ffffff</span>
+            </div>
+          </div>
+          <div>
+            <label class="control-label" for="filename-prefix">Filename Prefix</label>
+            <input id="filename-prefix" type="text" class="text-input" placeholder="document" />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="page-range-input">Page Range Selection</label>
+          <div class="range-input-row">
+            <input
+              id="page-range-input"
+              type="text"
+              class="text-input"
+              placeholder="e.g. 1-3, 5"
+              aria-describedby="page-range-hint"
+            />
+            <button id="apply-range-btn" class="btn btn-secondary btn-sm" type="button">Apply</button>
+          </div>
+          <p id="page-range-hint" class="control-hint">Leave blank or click cards below to toggle individual pages.</p>
+        </div>
+
+        <div class="selection-bar">
+          <button id="select-all-btn" class="btn btn-ghost btn-xs" type="button">Select All</button>
+          <button id="deselect-all-btn" class="btn btn-ghost btn-xs" type="button">Deselect All</button>
+          <button id="invert-selection-btn" class="btn btn-ghost btn-xs" type="button">Invert</button>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="export-panel">
+          <div class="export-summary">
+            <span id="selected-count-label">0 of 0 pages selected</span>
+            <span id="total-size-label" class="mono-text"></span>
+          </div>
+
+          <button id="convert-all-btn" class="btn btn-primary btn-full" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span id="convert-btn-text">Convert &amp; Download ZIP</span>
+          </button>
+
+          <div id="progress-wrap" class="progress-wrap hidden" aria-live="polite">
+            <div class="progress-header">
+              <span id="progress-label">Rendering pages...</span>
+              <span id="progress-percent" class="mono-text">0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <button id="cancel-convert-btn" class="btn btn-ghost btn-xs" type="button">Cancel</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Page Grid -->
+      <div class="pages-panel">
+        <div class="pages-toolbar">
+          <h3 class="pages-heading">Pages Preview</h3>
+          <div class="pages-toolbar-right">
+            <button id="re-render-btn" class="btn btn-secondary btn-sm" type="button" title="Re-render all previews at current DPI and quality">
+              Refresh JPG Estimates
+            </button>
+          </div>
+        </div>
+
+        <div id="pages-grid" class="pages-grid" role="list" aria-label="PDF Pages"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox Preview Modal -->
+  <dialog id="preview-modal" class="modal" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <div>
+        <h3 id="modal-title" class="modal-title">Page 1 Preview</h3>
+        <p id="modal-meta" class="modal-meta">Dimensions &bull; Estimated size</p>
+      </div>
+      <div class="modal-actions">
+        <button id="modal-download-btn" class="btn btn-primary btn-sm" type="button">Download JPG</button>
+        <button id="modal-close-btn" class="icon-btn" type="button" aria-label="Close preview">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <img id="modal-img" alt="Full resolution JPEG preview" />
+    </div>
+  </dialog>
+
+  <!-- Password Prompt Modal -->
+  <dialog id="password-modal" class="modal modal-sm" aria-labelledby="password-modal-title">
+    <form id="password-form" method="dialog" class="password-form">
+      <h3 id="password-modal-title" class="modal-title">Password Required</h3>
+      <p id="password-error" class="modal-meta">This PDF is encrypted. Enter its password to open it locally.</p>
+      <label class="sr-only" for="pdf-password-input">PDF Password</label>
+      <input id="pdf-password-input" type="password" class="text-input" placeholder="Enter PDF password" required autocomplete="off" />
+      <div class="password-actions">
+        <button id="password-cancel-btn" class="btn btn-ghost" type="button">Cancel</button>
+        <button class="btn btn-primary" type="submit">Unlock PDF</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>PDF to JPG Studio &bull; Rendered locally via HTML5 Canvas &amp; PDF.js</span>
+      <span>Zero server uploads &bull; Standard PKZIP export</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
