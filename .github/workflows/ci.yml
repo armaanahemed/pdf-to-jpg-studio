@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify Python server syntax
+        run: python -m py_compile server.py
+
+      - name: Check ES module syntax
+        run: |
+          node --check app.js
+          node --check zip.js
+          node --check sample-pdf.js
+
+      - name: Verify Sample PDF and PKZIP builder
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import { createSamplePdfBytes } from "./sample-pdf.js";
+            import { buildZipBlob } from "./zip.js";
+
+            const pdf = createSamplePdfBytes();
+            const header = new TextDecoder().decode(pdf.slice(0, 8));
+            if (!header.startsWith("%PDF-1.4")) {
+              throw new Error("Unexpected PDF header: " + header);
+            }
+
+            const zipBlob = buildZipBlob([
+              { name: "sample.pdf", data: pdf },
+              { name: "mock.jpg", data: new Uint8Array([0xff, 0xd8, 0xff, 0xe0]) }
+            ]);
+            const buf = Buffer.from(await zipBlob.arrayBuffer());
+            fs.writeFileSync("/tmp/ci-test.zip", buf);
+          '
+          python -c '
+          import zipfile
+          with zipfile.ZipFile("/tmp/ci-test.zip") as zf:
+              assert zf.testzip() is None, "CRC check failed"
+              names = zf.namelist()
+              assert names == ["sample.pdf", "mock.jpg"], names
+              print("Verified ZIP entries:", names)
+          '
+
+      - name: Smoke-test local HTTP server and .mjs MIME type
+        run: |
+          python server.py --port 8765 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then
+              break
+            fi
+            sleep 0.25
+          done
+          HEADERS=$(curl -fsSI http://127.0.0.1:8765/vendor/pdf.min.mjs)
+          echo "$HEADERS"
+          echo "$HEADERS" | grep -qi "Content-Type: application/javascript"
